@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumLearn AI — Interactive Quantum Algorithm Learning Platform</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #1e293b;
+      --primary: #38bdf8;
+      --accent: #a855f7;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --danger: #f43f5e;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #111936 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    header {
+      background: rgba(9, 13, 26, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.85rem;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 800;
+      padding: 0.45rem 0.7rem;
+      border-radius: 10px;
+      font-size: 1rem;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .brand h1 { font-size: 1.15rem; font-weight: 700; }
+    .brand p { font-size: 0.75rem; color: var(--muted); }
+
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .nav-btn {
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover { color: var(--text); border-color: var(--primary); transform: translateY(-1px); }
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(168, 85, 247, 0.3);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 1.35rem auto;
+      padding: 0 1rem 2.5rem;
+    }
+
+    .tab-section { display: none; }
+    .tab-section.active { display: block; animation: fadeIn 0.22s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(335px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.2rem;
+      margin-bottom: 1.15rem;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .card:hover { border-color: #475569; }
+
+    .card h2 {
+      font-size: 1.08rem;
+      margin-bottom: 0.65rem;
+      color: var(--primary);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card h3 { font-size: 0.98rem; margin-bottom: 0.45rem; }
+
+    .btn {
+      background: var(--primary);
+      color: #070b14;
+      border: none;
+      padding: 0.52rem 0.92rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.83rem;
+      transition: transform 0.15s, opacity 0.2s;
+    }
+
+    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #070b14; }
+    .btn-warning { background: var(--warning); color: #070b14; }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-outline:hover { border-color: var(--primary); }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    .progress-wrap {
+      background: var(--surface-2);
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.55rem 0;
+    }
+
+    .progress-fill {
+      background: linear-gradient(90deg, var(--primary), var(--success));
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .module-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+
+    .gate-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 0.9rem;
+    }
+
+    .gate-chip {
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: grab;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      user-select: none;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .gate-chip:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .gate-H { border-left: 4px solid #38bdf8; }
+    .gate-X { border-left: 4px solid #f43f5e; }
+    .gate-Y { border-left: 4px solid #22c55e; }
+    .gate-Z { border-left: 4px solid #eab308; }
+    .gate-CNOT { border-left: 4px solid #a855f7; }
+
+    .circuit-board {
+      background: #060a12;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 0.9rem;
+      overflow-x: auto;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .circuit-board.drag-over {
+      border-color: var(--primary);
+      background: #0b1324;
+    }
+
+    .qubit-wire {
+      display: flex;
+      align-items: center;
+      margin: 0.9rem 0;
+      min-width: 460px;
+    }
+
+    .qubit-label {
+      width: 68px;
+      font-family: monospace;
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.9rem;
+    }
+
+    .wire-line {
+      flex: 1;
+      height: 2px;
+      background: var(--border);
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0 0.65rem;
+      min-height: 36px;
+    }
+
+    .placed-gate {
+      background: var(--surface-2);
+      border: 2px solid var(--primary);
+      color: #fff;
+      padding: 0.3rem 0.6rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .placed-gate:hover { border-color: var(--danger); transform: scale(1.05); }
+
+    textarea.code-editor {
+      width: 100%;
+      min-height: 150px;
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.82rem;
+      color: #a5f3fc;
+      resize: vertical;
+      margin-top: 0.6rem;
+    }
+
+    .state-banner {
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.85rem;
+      font-family: monospace;
+      font-size: 0.88rem;
+      color: #38bdf8;
+      margin-bottom: 0.85rem;
+    }
+
+    .explain-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      margin: 0.85rem 0;
+    }
+
+    .explain-box-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .explain-box p {
+      font-size: 0.86rem;
+      color: var(--text);
+    }
+
+    .prob-row { margin-bottom: 0.65rem; }
+
+    .prob-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-family: monospace;
+      margin-bottom: 0.2rem;
+    }
+
+    .bloch-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .chat-window {
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      height: 270px;
+      overflow-y: auto;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .msg {
+      padding: 0.6rem 0.85rem;
+      border-radius: 10px;
+      max-width: 88%;
+      font-size: 0.86rem;
+      white-space: pre-line;
+    }
+
+    .msg-ai {
+      background: var(--surface-2);
+      border-left: 3px solid var(--accent);
+      align-self: flex-start;
+    }
+
+    .msg-user {
+      background: #1d4ed8;
+      align-self: flex-end;
+    }
+
+    .chat-input-row { display: flex; gap: 0.5rem; }
+
+    input[type="text"], select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+    }
+
+    input[type="text"] { flex: 1; }
+
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.6rem 0.85rem;
+      border-radius: 8px;
+      margin-top: 0.45rem;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .quiz-option:hover { border-color: var(--primary); background: #263449; }
+
+    .stat-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 0.5rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { color: var(--muted); }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="logo-badge">Q|AI⟩</div>
+      <div>
+        <h1>QuantumLearn AI</h1>
+        <p>Interactive Quantum Algorithm Learning, Simulation & Tutoring Platform</p>
+      </div>
+    </div>
+    <nav>
+      <button id="nav-learn" class="nav-btn active" onclick="switchTab('learn', this)">1. Learning Modules</button>
+      <button id="nav-simulator" class="nav-btn" onclick="switchTab('simulator', this)">2. Circuit & Simulator</button>
+      <button id="nav-tutor" class="nav-btn" onclick="switchTab('tutor', this)">3. AI Quantum Tutor</button>
+      <button id="nav-challenges" class="nav-btn" onclick="switchTab('challenges', this)">4. Assessments & Challenges</button>
+      <button id="nav-dashboard" class="nav-btn" onclick="switchTab('dashboard', this)">5. Instructor & Progress</button>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <!-- TAB 1: STRUCTURED LEARNING MODULES -->
+    <section id="learn" class="tab-section active">
+      <div class="card">
+        <h2>
+          <span>Structured Quantum Learning Path</span>
+          <span class="badge" id="progress-label">0 / 4 Modules Completed (0%)</span>
+        </h2>
+        <p style="color: var(--muted); font-size: 0.88rem;">
+          Learn core concepts step-by-step, then click <strong>Launch Interactive Lab</strong> on any module to test its real circuit in the simulator.
+        </p>
+        <div class="progress-wrap">
+          <div class="progress-fill" id="learn-progress"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Module 1: Qubits & Superposition</h3>
+          <span class="badge">Fundamentals • 5 mins</span>
+          <p style="margin: 0.65rem 0; font-size: 0.88rem; color: var(--muted);">
+            A classical bit is strictly 0 or 1. A <strong>Qubit</strong> exists in a linear superposition α|0⟩ + β|1⟩. Applying a <strong>Hadamard (H)</strong> gate rotates |0⟩ onto the Bloch sphere equator for a 50/50 measurement probability.
+          </p>
+          <div class="module-actions">
+            <button class="btn btn-accent" onclick="launchLab('superposition')">▶ Launch Interactive Lab</button>
+            <button class="btn btn-outline" onclick="completeModule(1, this)">Mark Module Complete</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Module 2: Multi-Qubit Entanglement</h3>
+          <span class="badge">Circuit Design • 8 mins</span>
+          <p style="margin: 0.65rem 0; font-size: 0.88rem; color: var(--muted);">
+            Combining a <strong>Hadamard (H)</strong> gate on qubit q0 with a controlled-NOT (<strong>CNOT</strong>) gate creates a <strong>Bell State</strong> (|00⟩ + |11⟩)/√2, linking qubits so measuring one immediately determines the other.
+          </p>
+          <div class="module-actions">
+            <button class="btn btn-accent" onclick="launchLab('bell')">▶ Launch Interactive Lab</button>
+            <button class="btn btn-outline" onclick="completeModule(2, this)">Mark Module Complete</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Module 3: Deutsch–Jozsa Algorithm</h3>
+          <span class="badge">Quantum Algorithms • 10 mins</span>
+          <p style="margin: 0.65rem 0; font-size: 0.88rem; color: var(--muted);">
+            Demonstrates exponential quantum speedup by determining whether a black-box oracle function is constant or balanced in a <strong>single query</strong> using superposition and phase interference.
+          </p>
+          <div class="module-actions">
+            <button class="btn btn-accent" onclick="launchLab('deutsch')">▶ Launch Interactive Lab</button>
+            <button class="btn btn-outline" onclick="completeModule(3, this)">Mark Module Complete</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Module 4: Grover's Search Algorithm</h3>
+          <span class="badge">Quantum Algorithms • 12 mins</span>
+          <p style="margin: 0.65rem 0; font-size: 0.88rem; color: var(--muted);">
+            Uses phase inversion and amplitude amplification to find a marked item in an unsorted database of N items in <strong>O(√N)</strong> steps instead of O(N) classical checks.
+          </p>
+          <div class="module-actions">
+            <button class="btn btn-accent" onclick="launchLab('grover')">▶ Launch Interactive Lab</button>
+            <button class="btn btn-outline" onclick="completeModule(4, this)">Mark Module Complete</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CIRCUIT BUILDER & MULTI-BACKEND SIMULATOR -->
+    <section id="simulator" class="tab-section">
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <span>Visual Circuit Builder</span>
+            <select id="backend-select" onchange="syncCodeFromCircuit()">
+              <option value="qiskit">Backend: Qiskit Aer</option>
+              <option value="pennylane">Backend: PennyLane</option>
+              <option value="cirq">Backend: Google Cirq</option>
+              <option value="qbraid">Backend: qBraid SDK</option>
+            </select>
+          </h2>
+          <p style="font-size: 0.82rem; color: var(--muted); margin-bottom: 0.65rem;">
+            <strong>Drag & drop</strong> or <strong>tap</strong> gates to add them to the circuit. Tap a placed gate on the wire to remove it.
+          </p>
+
+          <div class="gate-palette">
+            <div class="gate-chip gate-H" draggable="true" ondragstart="dragGate(event, 'H', 0)" onclick="addGate('H', 0)">H (q0)</div>
+            <div class="gate-chip gate-X" draggable="true" ondragstart="dragGate(event, 'X', 0)" onclick="addGate('X', 0)">X (q0)</div>
+            <div class="gate-chip gate-Y" draggable="true" ondragstart="dragGate(event, 'Y', 0)" onclick="addGate('Y', 0)">Y (q0)</div>
+            <div class="gate-chip gate-Z" draggable="true" ondragstart="dragGate(event, 'Z', 0)" onclick="addGate('Z', 0)">Z (q0)</div>
+            <div class="gate-chip gate-H" draggable="true" ondragstart="dragGate(event, 'H', 1)" onclick="addGate('H', 1)">H (q1)</div>
+            <div class="gate-chip gate-X" draggable="true" ondragstart="dragGate(event, 'X', 1)" onclick="addGate('X', 1)">X (q1)</div>
+            <div class="gate-chip gate-CNOT" draggable="true" ondragstart="dragGate(event, 'CNOT', 1)" onclick="addGate('CNOT', 1)">CNOT (q0→q1)</div>
+          </div>
+
+          <div class="circuit-board" id="circuit-dropzone" ondragover="allowDrop(event)" ondragleave="leaveDrop()" ondrop="dropGate(event)">
+            <div class="qubit-wire">
+              <div class="qubit-label">q0 |0⟩</div>
+              <div class="wire-line" id="wire-0"></div>
+            </div>
+            <div class="qubit-wire">
+              <div class="qubit-label">q1 |0⟩</div>
+              <div class="wire-line" id="wire-1"></div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem;">
+            <button class="btn btn-success" onclick="runSimulation()">▶ Execute Simulation</button>
+            <button class="btn btn-accent" onclick="loadBellPreset()">Bell State Preset</button>
+            <button class="btn btn-warning" onclick="loadSuperpositionPreset()">Superposition Preset</button>
+            <button class="btn btn-outline" onclick="clearCircuit()">Clear</button>
+          </div>
+
+          <div style="margin-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong style="font-size: 0.85rem; color: var(--primary);">Integrated SDK Code Editor (Editable)</strong>
+              <button class="btn btn-outline" style="padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="runCodeEditor()">Run Code</button>
+            </div>
+            <textarea id="sdk-code" class="code-editor" spellcheck="false"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Quantum State & Execution Results</span>
+            <span class="badge" id="backend-badge">Qiskit Aer • 1024 Shots</span>
+          </h2>
+
+          <div class="state-banner" id="statevector-text">
+            Statevector ψ = 1.00|00⟩
+          </div>
+
+          <h3 style="font-size: 0.88rem; color: var(--muted);">Measurement Probabilities</h3>
+          <div id="prob-bars"></div>
+
+          <!-- LIVE PLAIN-ENGLISH EXPLANATION BOX -->
+          <div class="explain-box">
+            <div class="explain-box-title">💡 What Is Happening Right Now (Plain-English Explanation)</div>
+            <p id="live-explanation">
+              Loading initial quantum circuit explanation...
+            </p>
+          </div>
+
+          <div class="bloch-box">
+            <strong style="font-size: 0.84rem; color: var(--primary); margin-bottom: 0.35rem;">Qubit q0 Bloch Sphere Visualization</strong>
+            <svg width="190" height="190" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="72" fill="none" stroke="#334155" stroke-width="2" />
+              <ellipse cx="100" cy="100" rx="72" ry="22" fill="none" stroke="#475569" stroke-dasharray="4 4" />
+              <line x1="100" y1="20" x2="100" y2="180" stroke="#334155" stroke-width="1.5" />
+              <line x1="20" y1="100" x2="180" y2="100" stroke="#334155" stroke-width="1.5" />
+              <text x="92" y="15" fill="#94a3b8" font-size="11">|0⟩</text>
+              <text x="92" y="195" fill="#94a3b8" font-size="11">|1⟩</text>
+              <text x="176" y="104" fill="#94a3b8" font-size="11">|+⟩</text>
+              <text x="8" y="104" fill="#94a3b8" font-size="11">|-⟩</text>
+              <line id="bloch-vector" x1="100" y1="100" x2="100" y2="28" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round" />
+              <circle id="bloch-dot" cx="100" cy="28" r="6" fill="#a855f7" />
+            </svg>
+            <p id="bloch-caption" style="font-size: 0.78rem; color: var(--muted); text-align: center;">
+              State at North Pole |0⟩
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI QUANTUM TUTOR -->
+    <section id="tutor" class="tab-section">
+      <div class="card">
+        <h2>
+          <span>AI-Assisted Quantum Tutor & Circuit Debugger</span>
+          <span class="badge">Context-Aware AI Engine</span>
+        </h2>
+        <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.75rem;">
+          Ask for concept explanations, automatic code generation, circuit error detection, optimization tips, or personalized learning recommendations.
+        </p>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.75rem;">
+          <button class="btn btn-outline" onclick="askPreset('Analyze & Optimize My Current Circuit')">🔍 Audit & Optimize Circuit</button>
+          <button class="btn btn-outline" onclick="askPreset('Detect Errors in My Circuit')">🐞 Error Detection</button>
+          <button class="btn btn-outline" onclick="askPreset('Generate Grover Oracle Code')">💻 Generate Code</button>
+          <button class="btn btn-outline" onclick="askPreset('Recommend My Personalized Learning Path')">🧭 Personalized Path</button>
+        </div>
+
+        <div class="chat-window" id="chat-window">
+          <div class="msg msg-ai">
+            Welcome to <strong>QuantumLearn AI Tutor</strong>! I can inspect the exact gates in your Circuit Builder, detect redundant operations, debug Qiskit/PennyLane code, and guide your learning path. What would you like to explore?
+          </div>
+        </div>
+
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Ask about qubits, superposition, entanglement, or your circuit..." onkeypress="if(event.key==='Enter') sendChat()" />
+          <button class="btn btn-accent" onclick="sendChat()">Ask AI</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: ASSESSMENTS & CODING CHALLENGES -->
+    <section id="challenges" class="tab-section">
+      <div class="grid-2">
+        <div class="card">
+          <h2>
+            <span>Interactive Concept Assessment</span>
+            <span class="badge" id="quiz-score">Score: 0 / 3</span>
+          </h2>
+
+          <div style="margin-bottom: 1.15rem;">
+            <p style="font-weight: 600; font-size: 0.9rem;">1. Which gate creates an equal 50/50 superposition from |0⟩?</p>
+            <button class="quiz-option" onclick="checkQuiz(1, false)">A) Pauli-X Gate (Quantum NOT)</button>
+            <button class="quiz-option" onclick="checkQuiz(1, true)">B) Hadamard (H) Gate</button>
+            <button class="quiz-option" onclick="checkQuiz(1, false)">C) Pauli-Z Phase Gate</button>
+            <p id="q1-feedback" style="font-size: 0.82rem; margin-top: 0.35rem;"></p>
+          </div>
+
+          <div style="margin-bottom: 1.15rem;">
+            <p style="font-weight: 600; font-size: 0.9rem;">2. What quantum phenomenon occurs when H(q0) is followed by CNOT(q0, q1)?</p>
+            <button class="quiz-option" onclick="checkQuiz(2, true)">A) Quantum Entanglement (Bell State |00⟩ + |11⟩)</button>
+            <button class="quiz-option" onclick="checkQuiz(2, false)">B) Amplitude Damping</button>
+            <button class="quiz-option" onclick="checkQuiz(2, false)">C) Classical Bit Swapping</button>
+            <p id="q2-feedback" style="font-size: 0.82rem; margin-top: 0.35rem;"></p>
+          </div>
+
+          <div>
+            <p style="font-weight: 600; font-size: 0.9rem;">3. How many queries does Grover's Search take to find an item among N unsorted records?</p>
+            <button class="quiz-option" onclick="checkQuiz(3, false)">A) O(N) linear queries</button>
+            <button class="quiz-option" onclick="checkQuiz(3, true)">B) O(√N) quadratic speedup queries</button>
+            <button class="quiz-option" onclick="checkQuiz(3, false)">C) O(N²) exponential queries</button>
+            <p id="q3-feedback" style="font-size: 0.82rem; margin-top: 0.35rem;"></p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>
+            <span>Hands-On Circuit Coding Challenge</span>
+            <span class="badge" id="challenge-status">Pending</span>
+          </h2>
+          <p style="font-size: 0.88rem; color: var(--muted); margin-bottom: 0.75rem;">
+            <strong>Mission:</strong> Go to <em>Tab 2 (Circuit & Simulator)</em>, build a circuit that produces a <strong>50% |00⟩ and 50% |11⟩</strong> entangled Bell State, and click <strong>Verify Solution</strong> below!
+          </p>
+          <button class="btn btn-success" onclick="verifyCircuitChallenge()">✓ Verify My Circuit Solution</button>
+          <p id="challenge-feedback" style="font-size: 0.85rem; margin-top: 0.65rem;"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: INSTRUCTOR & PROGRESS ANALYTICS -->
+    <section id="dashboard" class="tab-section">
+      <div class="grid-3">
+        <div class="card">
+          <h3>Modules Completed</h3>
+          <div class="stat-num" id="dash-modules">0 / 4</div>
+          <p style="font-size: 0.8rem; color: var(--muted);">Curriculum progress tracked live</p>
+        </div>
+        <div class="card">
+          <h3>Simulations Executed</h3>
+          <div class="stat-num" id="dash-sims">1</div>
+          <p style="font-size: 0.8rem; color: var(--muted);">Multi-SDK runs verified</p>
+        </div>
+        <div class="card">
+          <h3>Assessment Score</h3>
+          <div class="stat-num" id="dash-accuracy">0%</div>
+          <p style="font-size: 0.8rem; color: var(--muted);" id="dash-rec">Next: Complete Module 1</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Instructor Cohort Analytics Dashboard</span>
+          <span class="badge">Live Class Telemetry</span>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Topic / Algorithm Module</th>
+              <th>Class Completion</th>
+              <th>Avg. Simulator Accuracy</th>
+              <th>Common Error Flagged by AI</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Qubits & Superposition</td>
+              <td>92%</td>
+              <td>89%</td>
+              <td>Forgetting measurement gate</td>
+            </tr>
+            <tr>
+              <td>Entanglement & Bell States</td>
+              <td>81%</td>
+              <td>78%</td>
+              <td>Reversing CNOT control/target wires</td>
+            </tr>
+            <tr>
+              <td>Deutsch–Jozsa Algorithm</td>
+              <td>68%</td>
+              <td>72%</td>
+              <td>Oracle phase kickback setup</td>
+            </tr>
+            <tr>
+              <td>Grover's Search Algorithm</td>
+              <td>54%</td>
+              <td>65%</td>
+              <td>Over-rotating diffusion operator</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // Application State
+    let completedModules = new Set();
+    let circuit = [];
+    let simCount = 0;
+    let quizAnswers = {};
+    let draggedGate = null;
+    let activeLabContext = "";
+
+    // Navigation
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    // Launch Interactive Lab from Module Cards
+    function launchLab(topic) {
+      switchTab('simulator', document.getElementById('nav-simulator'));
+      if (topic === 'superposition') {
+        activeLabContext = "Module 1 Lab (Superposition): ";
+        circuit = [{ gate: 'H', target: 0 }];
+      } else if (topic === 'bell') {
+        activeLabContext = "Module 2 Lab (Entanglement): ";
+        circuit = [
+          { gate: 'H', target: 0 },
+          { gate: 'CNOT', target: 1 }
+        ];
+      } else if (topic === 'deutsch') {
+        activeLabContext = "Module 3 Lab (Deutsch–Jozsa Balanced Oracle): ";
+        circuit = [
+          { gate: 'X', target: 1 },
+          { gate: 'H', target: 0 },
+          { gate: 'H', target: 1 },
+          { gate: 'CNOT', target: 1 },
+          { gate: 'H', target: 0 }
+        ];
+      } else if (topic === 'grover') {
+        activeLabContext = "Module 4 Lab (Grover's Search Initialization): ";
+        circuit = [
+          { gate: 'H', target: 0 },
+          { gate: 'H', target: 1 },
+          { gate: 'Z', target: 0 },
+          { gate: 'CNOT', target: 1 }
+        ];
+      }
+      renderCircuit();
+      syncCodeFromCircuit();
+      runSimulation();
+      activeLabContext = "";
+    }
+
+    // Tab 1: Learning Modules
+    function completeModule(num, btn) {
+      completedModules.add(num);
+      btn.textContent = '✓ Completed';
+      btn.classList.remove('btn-outline');
+      btn.classList.add('btn-success');
+      const pct = Math.round((completedModules.size / 4) * 100);
+      document.getElementById('learn-progress').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = `${completedModules.size} / 4 Modules Completed (${pct}%)`;
+      document.getElementById('dash-modules').textContent = `${completedModules.size} / 4`;
+      document.getElementById('dash-rec').textContent = completedModules.size < 4
+        ? `AI Next Step: Module ${completedModules.size + 1}`
+        : 'All modules complete! Try Coding Challenges.';
+    }
+
+    // Tab 2: Drag-and-Drop Handlers
+    function dragGate(ev, gate, target) {
+      draggedGate = { gate, target };
+    }
+
+    function allowDrop(ev) {
+      ev.preventDefault();
+      document.getElementById('circuit-dropzone').classList.add('drag-over');
+    }
+
+    function leaveDrop() {
+      document.getElementById('circuit-dropzone').classList.remove('drag-over');
+    }
+
+    function dropGate(ev) {
+      ev.preventDefault();
+      document.getElementById('circuit-dropzone').classList.remove('drag-over');
+      if (draggedGate) {
+        addGate(draggedGate.gate, draggedGate.target);
+        draggedGate = null;
+      }
+    }
+
+    // Circuit Manipulation
+    function addGate(gate, target) {
+      if (circuit.length >= 10) {
+        alert('Maximum 10 gates in visual canvas. Clear circuit to add more.');
+        return;
+      }
+      circuit.push({ gate, target });
+      renderCircuit();
+      syncCodeFromCircuit();
+      runSimulation();
+    }
+
+    function clearCircuit() {
+      circuit = [];
+      renderCircuit();
+      syncCodeFromCircuit();
+      runSimulation();
+    }
+
+    function loadBellPreset() {
+      circuit = [
+        { gate: 'H', target: 0 },
+        { gate: 'CNOT', target: 1 }
+      ];
+      renderCircuit();
+      syncCodeFromCircuit();
+      runSimulation();
+    }
+
+    function loadSuperpositionPreset() {
+      circuit = [
+        { gate: 'H', target: 0 },
+        { gate: 'H', target: 1 }
+      ];
+      renderCircuit();
+      syncCodeFromCircuit();
+      runSimulation();
+    }
+
+    function renderCircuit() {
+      const w0 = document.getElementById('wire-0');
+      const w1 = document.getElementById('wire-1');
+      w0.innerHTML = '';
+      w1.innerHTML = '';
+
+      circuit.forEach((item, idx) => {
+        const el = document.createElement('span');
+        el.className = 'placed-gate';
+        el.textContent = item.gate;
+        el.title = 'Click to remove gate';
+        el.onclick = () => {
+          circuit.splice(idx, 1);
+          renderCircuit();
+          syncCodeFromCircuit();
+          runSimulation();
+        };
+
+        if (item.gate === 'CNOT') {
+          const ctrl = document.createElement('span');
+          ctrl.className = 'placed-gate';
+          ctrl.style.borderColor = '#a855f7';
+          ctrl.textContent = '●';
+          ctrl.onclick = el.onclick;
+          w0.appendChild(ctrl);
+          w1.appendChild(el);
+        } else if (item.target === 0) {
+          w0.appendChild(el);
+        } else {
+          w1.appendChild(el);
+        }
+      });
+    }
+
+    // Multi-SDK Code Generation
+    function syncCodeFromCircuit() {
+      const backend = document.getElementById('backend-select').value;
+      const badgeMap = {
+        qiskit: 'Qiskit Aer • 1024 Shots',
+        pennylane: 'PennyLane default.qubit • 1024 Shots',
+        cirq: 'Google Cirq Simulator • 1024 Shots',
+        qbraid: 'qBraid Runtime • 1024 Shots'
+      };
+      document.getElementById('backend-badge').textContent = badgeMap[backend];
+
+      let code = '';
+      if (backend === 'qiskit') {
+        code = `from qiskit import QuantumCircuit\nfrom qiskit_aer import AerSimulator\n\nqc = QuantumCircuit(2)\n`;
+        circuit.forEach(g => {
+          if (g.gate === 'CNOT') code += `qc.cx(0, 1)\n`;
+          else code += `qc.${g.gate.toLowerCase()}(${g.target})\n`;
+        });
+        code += `qc.measure_all()\nresult = AerSimulator().run(qc, shots=1024).result()`;
+      } else if (backend === 'pennylane') {
+        code = `import pennylane as qml\n\ndev = qml.device("default.qubit", wires=2)\n@qml.qnode(dev)\ndef circuit():\n`;
+        const map = { H: 'Hadamard', X: 'PauliX', Y: 'PauliY', Z: 'PauliZ' };
+        circuit.forEach(g => {
+          if (g.gate === 'CNOT') code += `    qml.CNOT(wires=[0, 1])\n`;
+          else code += `    qml.${map[g.gate]}(wires=${g.target})\n`;
+        });
+        code += `    return qml.probs(wires=[0, 1])`;
+      } else if (backend === 'cirq') {
+        code = `import cirq\n\nq0, q1 = cirq.LineQubit.range(2)\ncircuit = cirq.Circuit(\n`;
+        circuit.forEach(g => {
+          if (g.gate === 'CNOT') code += `    cirq.CNOT(q0, q1),\n`;
+          else code += `    cirq.${g.gate}(q${g.target}),\n`;
+        });
+        code += `)`;
+      } else {
+        code = `from qbraid import transpile\n# Unified execution across IBM, IonQ, and Rigetti\n# Gates in queue: ${circuit.map(g => g.gate).join(' -> ') || 'None'}`;
+      }
+      document.getElementById('sdk-code').value = code;
+    }
+
+    function runCodeEditor() {
+      const code = document.getElementById('sdk-code').value;
+      const parsed = [];
+      code.split('\n').forEach(line => {
+        const l = line.trim();
+        if (l.includes('.h(0)') || l.includes('Hadamard(wires=0)') || l.includes('cirq.H(q0)')) parsed.push({ gate: 'H', target: 0 });
+        if (l.includes('.h(1)') || l.includes('Hadamard(wires=1)') || l.includes('cirq.H(q1)')) parsed.push({ gate: 'H', target: 1 });
+        if (l.includes('.x(0)') || l.includes('PauliX(wires=0)') || l.includes('cirq.X(q0)')) parsed.push({ gate: 'X', target: 0 });
+        if (l.includes('.x(1)') || l.includes('PauliX(wires=1)') || l.includes('cirq.X(q1)')) parsed.push({ gate: 'X', target: 1 });
+        if (l.includes('.y(0)') || l.includes('PauliY(wires=0)') || l.includes('cirq.Y(q0)')) parsed.push({ gate: 'Y', target: 0 });
+        if (l.includes('.z(0)') || l.includes('PauliZ(wires=0)') || l.includes('cirq.Z(q0)')) parsed.push({ gate: 'Z', target: 0 });
+        if (l.includes('.cx(0, 1)') || l.includes('CNOT')) parsed.push({ gate: 'CNOT', target: 1 });
+      });
+      if (parsed.length > 0) {
+        circuit = parsed;
+        renderCircuit();
+      }
+      runSimulation();
+    }
+
+    // Exact 2-Qubit Statevector Quantum Math Engine + Live Plain-English Narrator
+    function runSimulation() {
+      simCount++;
+      document.getElementById('dash-sims').textContent = simCount;
+
+      let re = [1, 0, 0, 0];
+      let im = [0, 0, 0, 0];
+      const invSqrt2 = 1 / Math.sqrt(2);
+
+      circuit.forEach(({ gate, target }) => {
+        let nRe = [...re], nIm = [...im];
+        if (gate === 'H' && target === 0) {
+          for (let b = 0; b < 2; b++) {
+            nRe[b] = (re[b] + re[b + 2]) * invSqrt2;
+            nIm[b] = (im[b] + im[b + 2]) * invSqrt2;
+            nRe[b + 2] = (re[b] - re[b + 2]) * invSqrt2;
+            nIm[b + 2] = (im[b] - im[b + 2]) * invSqrt2;
+          }
+        } else if (gate === 'H' && target === 1) {
+          for (let a = 0; a < 4; a += 2) {
+            nRe[a] = (re[a] + re[a + 1]) * invSqrt2;
+            nIm[a] = (im[a] + im[a + 1]) * invSqrt2;
+            nRe[a + 1] = (re[a] - re[a + 1]) * invSqrt2;
+            nIm[a + 1] = (im[a] - im[a + 1]) * invSqrt2;
+          }
+        } else if (gate === 'X' && target === 0) {
+          nRe = [re[2], re[3], re[0], re[1]];
+          nIm = [im[2], im[3], im[0], im[1]];
+        } else if (gate === 'X' && target === 1) {
+          nRe = [re[1], re[0], re[3], re[2]];
+          nIm = [im[1], im[0], im[3], im[2]];
+        } else if (gate === 'Y' && target === 0) {
+          nRe = [im[2], im[3], -im[0], -im[1]];
+          nIm = [-re[2], -re[3], re[0], re[1]];
+        } else if (gate === 'Z' && target === 0) {
+          nRe[2] = -re[2]; nIm[2] = -im[2];
+          nRe[3] = -re[3]; nIm[3] = -im[3];
+        } else if (gate === 'CNOT') {
+          nRe = [re[0], re[1], re[3], re[2]];
+          nIm = [im[0], im[1], im[3], im[2]];
+        }
+        re = nRe;
+        im = nIm;
+      });
+
+      const labels = ['|00⟩', '|01⟩', '|10⟩', '|11⟩'];
+      const probs = re.map((r, i) => Math.round((r * r + im[i] * im[i]) * 100));
+
+      const terms = [];
+      labels.forEach((lbl, i) => {
+        const mag = Math.sqrt(re[i] * re[i] + im[i] * im[i]);
+        if (mag > 0.01) {
+          const sign = re[i] < -0.01 ? '-' : (terms.length > 0 ? '+' : '');
+          terms.push(`${sign}${mag.toFixed(2)}${lbl}`);
+        }
+      });
+      document.getElementById('statevector-text').textContent = `Statevector ψ = ${terms.join(' ') || '1.00|00⟩'}`;
+
+      const barContainer = document.getElementById('prob-bars');
+      barContainer.innerHTML = '';
+      labels.forEach((lbl, i) => {
+        barContainer.innerHTML += `
+          <div class="prob-row">
+            <div class="prob-header"><span>${lbl}</span><span>${probs[i]}%</span></div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:${probs[i]}%;"></div></div>
+          </div>`;
+      });
+
+      // Update Live Plain-English Explanation
+      const explainEl = document.getElementById('live-explanation');
+      if (circuit.length === 0) {
+        explainEl.textContent = "Both qubits q0 and q1 are in their ground state |00⟩ (100% probability). Add a Hadamard (H) gate to create superposition, or an X gate to flip a qubit to 1.";
+      } else if (probs[0] === 50 && probs[3] === 50 && probs[1] === 0 && probs[2] === 0) {
+        explainEl.textContent = activeLabContext + "Quantum Entanglement (Bell State) achieved! Qubits q0 and q1 are linked: measuring them yields either |00⟩ (50%) or |11⟩ (50%), never |01⟩ or |10⟩.";
+      } else if (probs[0] === 25 && probs[1] === 25 && probs[2] === 25 && probs[3] === 25) {
+        explainEl.textContent = activeLabContext + "Full 2-Qubit Uniform Superposition! Both qubits are on the Bloch equator, giving all 4 states (|00⟩, |01⟩, |10⟩, |11⟩) an equal 25% measurement chance.";
+      } else {
+        const last = circuit[circuit.length - 1];
+        const gateDescriptions = {
+          H: `You applied a Hadamard (H) gate on q${last.target}, putting it into a 50/50 quantum superposition between |0⟩ and |1⟩.`,
+          X: `You applied a Pauli-X (Quantum NOT) gate on q${last.target}, flipping |0⟩ to |1⟩ (or |1⟩ back to |0⟩).`,
+          Y: `You applied a Pauli-Y gate on q0, rotating the qubit around the Y-axis with a phase shift.`,
+          Z: `You applied a Pauli-Z phase-flip gate on q0, flipping the sign of the |1⟩ amplitude without changing raw probabilities.`,
+          CNOT: `You applied a Controlled-NOT (CNOT) gate: whenever control qubit q0 is |1⟩, target qubit q1 flips.`
+        };
+        const nonZero = labels.filter((_, i) => probs[i] > 0).map(l => `${l}`).join(', ');
+        explainEl.textContent = activeLabContext + `${gateDescriptions[last.gate]} Possible measurement outcomes now: ${nonZero}.`;
+      }
+
+      // Update Bloch Sphere for Qubit q0
+      const p0 = (probs[0] + probs[1]) / 100;
+      const p1 = (probs[2] + probs[3]) / 100;
+      const zCoord = p0 - p1;
+      const xCoord = 2 * (re[0] * re[2] + im[0] * im[2] + re[1] * re[3] + im[1] * im[3]);
+
+      const bx = 100 + Math.round(xCoord * 72);
+      const by = 100 - Math.round(zCoord * 72);
+      document.getElementById('bloch-vector').setAttribute('x2', bx);
+      document.getElementById('bloch-vector').setAttribute('y2', by);
+      document.getElementById('bloch-dot').setAttribute('cx', bx);
+      document.getElementById('bloch-dot').setAttribute('cy', by);
+
+      let caption = 'Mixed / Entangled Reduced State';
+      if (zCoord > 0.9) caption = 'North Pole |0⟩ (100% Ground State)';
+      else if (zCoord < -0.9) caption = 'South Pole |1⟩ (100% Excited State)';
+      else if (xCoord > 0.9) caption = 'Equator |+⟩ (Equal Superposition)';
+      else if (xCoord < -0.9) caption = 'Equator |-⟩ (Phase-Flipped Superposition)';
+      document.getElementById('bloch-caption').textContent = caption;
+    }
+
+    // Tab 3: Context-Aware AI Tutor
+    function askPreset(q) {
+      document.getElementById('chat-input').value = q;
+      sendChat();
+    }
+
+    function sendChat() {
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const win = document.getElementById('chat-window');
+      win.innerHTML += `<div class="msg msg-user">${text}</div>`;
+      input.value = '';
+
+      const lower = text.toLowerCase();
+      let reply = '';
+
+      let redundantFound = false;
+      for (let i = 0; i < circuit.length - 1; i++) {
+        if (circuit[i].gate === circuit[i + 1].gate && circuit[i].target === circuit[i + 1].target && circuit[i].gate !== 'CNOT') {
+          redundantFound = true;
+        }
+      }
+
+      if (lower.includes('error') || lower.includes('debug')) {
+        if (circuit.length === 0) {
+          reply = '🐞 Error Check: Your circuit canvas is currently empty. Add at least one gate (like H on q0) before running hardware execution.';
+        } else if (redundantFound) {
+          reply = '🐞 Error Detected: You placed two identical unitary gates back-to-back on the same qubit! Because H² = I and X² = I, they cancel each other out. Remove one to fix your circuit.';
+        } else {
+          reply = `✅ No syntax or gate-cancellation errors detected across your ${circuit.length} gate(s). Your Qiskit/PennyLane circuit is ready for simulation!`;
+        }
+      } else if (lower.includes('optimize') || lower.includes('audit')) {
+        reply = redundantFound
+          ? '⚡ Optimization Suggestion: Merge consecutive identical gates on the same wire to reduce circuit depth by 2 gates and minimize hardware decoherence noise.'
+          : `⚡ Circuit Audit: Current depth is ${circuit.length} gate(s). Tip: Use native CNOT + single-qubit rotations when transpiling for superconducting hardware.`;
+      } else if (lower.includes('generate') || lower.includes('grover')) {
+        reply = '💻 Grover 2-Qubit Oracle (Qiskit):\nqc = QuantumCircuit(2)\nqc.h([0, 1])\nqc.cz(0, 1)  # Marks |11⟩ state\nqc.h([0, 1])\nqc.z([0, 1])\nqc.cz(0, 1)\nqc.h([0, 1])';
+      } else if (lower.includes('path') || lower.includes('recommend')) {
+        reply = `🧭 Personalized Path (${completedModules.size}/4 modules done): Next, complete Module ${Math.min(4, completedModules.size + 1)} and test a Bell State in Tab 2 to master entanglement.`;
+      } else {
+        reply = 'Quantum gates act as reversible unitary transformations on qubits. Try placing an H gate followed by CNOT in Tab 2 to observe how probabilities shift from |00⟩ to an entangled |00⟩ + |11⟩ state!';
+      }
+
+      setTimeout(() => {
+        win.innerHTML += `<div class="msg msg-ai">${reply}</div>`;
+        win.scrollTop = win.scrollHeight;
+      }, 200);
+    }
+
+    // Tab 4: Quiz & Circuit Challenge
+    function checkQuiz(qNum, isCorrect) {
+      quizAnswers[qNum] = isCorrect;
+      const fb = document.getElementById(`q${qNum}-feedback`);
+      fb.style.color = isCorrect ? '#22c55e' : '#f43f5e';
+      fb.textContent = isCorrect
+        ? '✓ Correct! Well done.'
+        : '✗ Incorrect. Review the Learning Modules in Tab 1 and try again.';
+
+      const score = Object.values(quizAnswers).filter(Boolean).length;
+      document.getElementById('quiz-score').textContent = `Score: ${score} / 3`;
+      document.getElementById('dash-accuracy').textContent = `${Math.round((score / 3) * 100)}%`;
+    }
+
+    function verifyCircuitChallenge() {
+      const hasH0 = circuit.some(g => g.gate === 'H' && g.target === 0);
+      const hasCNOT = circuit.some(g => g.gate === 'CNOT');
+      const fb = document.getElementById('challenge-feedback');
+      const badge = document.getElementById('challenge-status');
+
+      if (hasH0 && hasCNOT && circuit.length === 2) {
+        badge.textContent = '✓ Solved';
+        badge.style.color = '#22c55e';
+        fb.style.color = '#22c55e';
+        fb.textContent = '🎉 Challenge Passed! You successfully constructed an entangled Bell State circuit.';
+      } else {
+        fb.style.color = '#f59e0b';
+        fb.textContent = 'Not quite! Place exactly H (q0) followed by CNOT (q0→q1) in Tab 2, then click Verify again.';
+      }
+    }
+
+    // Initialize Default Bell State
+    loadBellPreset();
+  </script>
+</body>
+</html>
